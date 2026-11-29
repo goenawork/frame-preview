@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coba Frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="scr" id="home">
+    <h1>Lihat fotomu di dalam frame sebelum membeli</h1>
+    <p class="sub">Mulai dari mana?</p>
+    <div class="two">
+      <button class="big" id="go-size"><b>Pilih ukuran</b><span>Lihat frame yang tersedia untuk ukuran fotomu</span></button>
+      <button class="big" id="go-model"><b>Pilih model frame</b><span>Lihat varian warna dan ukuran yang tersedia</span></button>
+    </div>
+  </section>
+
+  <section class="scr" id="sizes" hidden>
+    <header><button class="back" data-back="home">Kembali</button><h2>Pilih ukuran foto</h2></header>
+    <div class="grid" id="sizes-g"></div>
+  </section>
+
+  <section class="scr" id="models" hidden>
+    <header><button class="back" data-back="home">Kembali</button><h2 id="models-t">Pilih model frame</h2></header>
+    <div class="grid" id="models-g"></div>
+  </section>
+
+  <section class="scr" id="preview" hidden>
+    <div id="stage"></div>
+    <div class="bar">
+      <div class="grp"><span>Model</span><div id="mc"></div></div>
+      <div class="grp"><span>Ukuran</span><div id="sc"></div></div>
+      <div class="grp"><span>Varian</span><div id="vc"></div></div>
+      <div class="grp"><span>Riwayat</span>
+        <div id="hc"><button class="chip" id="undo">Urungkan</button><button class="chip" id="redo">Ulangi</button><span id="ht"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside>
+  <h3>Kirim foto dari HP</h3>
+  <div class="qrbox"><div id="qr"></div></div>
+  <p id="status">Scan dengan kamera HP, lalu pilih foto.</p>
+  <div id="strip"></div>
+  <button class="done" id="done">Selesai dan hapus foto</button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="frames.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
