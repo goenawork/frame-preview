@@ -12,10 +12,12 @@ function frameHTML(m, v, size, o, mat, W, H, url) {
   let [w, h] = SIZES[size];
   if (o === "h") [w, h] = [h, w];
   const img = m.variants[v][o], ins = img.ins;
-  const mean = ins.reduce((a, b) => a + b) / 4;
-  const aW = (ins[1] + ins[3]) * m.mold / mean, aH = (ins[0] + ins[2]) * m.mold / mean;
-  const s = Math.min(Math.max(W, 10) / (w + aW), Math.max(H, 10) / (h + aH));
-  const k = m.mold * s / mean, bw = ins.map(x => x * k);
+  // Tebal frame mengikuti proporsi gambar aslinya terhadap bukaan, jadi sama di semua ukuran
+  const [iw, ih] = img.size, winW = iw - ins[1] - ins[3], winH = ih - ins[0] - ins[2];
+  const t = m.thick || 1;
+  const bin = [ins[0] / winH * h, ins[1] / winW * w, ins[2] / winH * h, ins[3] / winW * w].map(x => x * t);
+  const s = Math.min(Math.max(W, 10) / (w + bin[1] + bin[3]), Math.max(H, 10) / (h + bin[0] + bin[2]));
+  const bw = bin.map(x => x * s);
   const fw = w * s + bw[1] + bw[3], fh = h * s + bw[0] + bw[2];
   const ov = Math.max(2, Math.min(...bw) * 0.03); // foto/matting masuk sedikit ke bawah frame, tanpa celah
   const px = a => a.map(x => x + "px").join(" ");
@@ -68,8 +70,6 @@ const chips = (list, cur, attr) => list.map(([k, n]) => `<button class="chip ${k
 function render() {
   if ($("#preview").hidden || !st.model) return;
   const m = st.model, p = st.photos[st.pi], box = $("#stage");
-  box.innerHTML = frameHTML(m, st.v, st.size, st.o, st.mat, box.clientWidth - 60, box.clientHeight - 60, p?.url) +
-    (p ? "" : '<p class="hint">Belum ada foto. Scan QR di kanan untuk mengirim foto dari HP.</p>');
   $("#mc").innerHTML = chips(MODELS.map(x => [x.id, x.name]), m.id, "m");
   $("#sc").innerHTML = chips(m.sizes.map(k => [k, k]), st.size, "s");
   $("#oc").innerHTML = chips([["v", "Vertikal"], ["h", "Horizontal"]], st.o, "o");
@@ -79,6 +79,9 @@ function render() {
   $("#ht").innerHTML = st.hist.map((h, i) => `<button class="hth ${i === st.hi ? "on" : ""}" data-h="${i}">${frameHTML(h.model, h.v, h.size, h.o, h.mat, 44, 44, p?.url)}</button>`).join("");
   $("#undo").disabled = st.hi <= 0;
   $("#redo").disabled = st.hi >= st.hist.length - 1;
+  // Gambar frame TERAKHIR, setelah tinggi panel kontrol final, agar ukurannya pas di area preview
+  box.innerHTML = frameHTML(m, st.v, st.size, st.o, st.mat, box.clientWidth - 60, box.clientHeight - 60, p?.url) +
+    (p ? "" : '<p class="hint">Belum ada foto. Scan QR di kanan untuk mengirim foto dari HP.</p>');
 }
 
 function strip() {
