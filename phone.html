@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirim Foto</title>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:28px;background:#1e2328;color:#e8ebe6;font-family:"Familjen Grotesk",system-ui,sans-serif}
+h1{font-size:30px;line-height:1.15}
+p{font-size:17px;color:#aab3ad}
+button{font:inherit;font-weight:700;font-size:20px;padding:20px;border:0;border-radius:8px;background:#b08d57;color:#1e2328}
+button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<h1>Kirim foto ke layar toko</h1>
+<p id="m">Menghubungkan…</p>
+<input id="f" type="file" accept="image/*" multiple hidden>
+<button id="b" disabled>Pilih foto</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+const m = document.getElementById("m"), b = document.getElementById("b"), f = document.getElementById("f");
+let c;
+const p = new Peer();
+p.on("open", () => {
+  c = p.connect(id, { serialization: "binary", reliable: true });
+  c.on("open", () => { m.textContent = "Terhubung. Pilih satu atau beberapa foto."; b.disabled = false; });
+  c.on("close", () => { m.textContent = "Sesi berakhir. Scan QR lagi di layar toko."; b.disabled = true; });
+});
+p.on("error", () => { m.textContent = "Gagal terhubung. Scan ulang QR di layar toko."; });
+b.onclick = () => f.click();
+f.onchange = async () => {
+  b.disabled = true;
+  let n = 0;
+  for (const file of f.files) {
+    m.textContent = `Mengirim ${++n} dari ${f.files.length}…`;
+    const bm = await createImageBitmap(file);
+    const k = Math.min(1, 2000 / Math.max(bm.width, bm.height));
+    const cv = document.createElement("canvas");
+    cv.width = bm.width * k; cv.height = bm.height * k;
+    cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.88));
+    c.send({ buf: await blob.arrayBuffer() });
+  }
+  m.textContent = "Terkirim. Lihat layar toko.";
+  f.value = ""; b.disabled = false;
+};
+</script>
+</body>
+</html>
