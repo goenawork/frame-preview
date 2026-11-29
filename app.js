@@ -1,19 +1,24 @@
 const $ = s => document.querySelector(s);
-const st = { photos: [], pi: 0, size: null, model: null, v: 0, filter: null, hist: [], hi: -1 };
+const st = { photos: [], pi: 0, size: null, model: null, v: 0, o: "v", filter: null, hist: [], hi: -1 };
 
 function show(id) {
   document.querySelectorAll(".scr").forEach(e => (e.hidden = e.id !== id));
   if (id === "preview") render();
 }
 
-// Gambar frame dalam kotak W x H; orientasi mengikuti foto (portrait/landscape)
-function frameHTML(m, v, size, W, H, url) {
+// Frame gambar asli: foto di bawah, frame (9-slice) di atasnya. Ukuran foto = ukuran cetak.
+function frameHTML(m, v, size, o, W, H, url) {
   let [w, h] = SIZES[size];
-  const p = st.photos[st.pi];
-  if (p && p.w > p.h) [w, h] = [h, w];
-  const s = Math.min(W / w, H / h), fw = w * s, fh = h * s, u = Math.min(fw, fh);
+  if (o === "h") [w, h] = [h, w];
+  const img = m.variants[v][o], ins = img.ins;
+  const mean = ins.reduce((a, b) => a + b) / 4;
+  const aW = (ins[1] + ins[3]) * m.mold / mean, aH = (ins[0] + ins[2]) * m.mold / mean;
+  const s = Math.min(Math.max(W, 10) / (w + aW), Math.max(H, 10) / (h + aH));
+  const k = m.mold * s / mean, bw = ins.map(x => x * k);
+  const fw = w * s + bw[1] + bw[3], fh = h * s + bw[0] + bw[2];
+  const ov = Math.max(2, Math.min(...bw) * 0.03); // foto sedikit masuk ke bawah frame, tanpa celah
   const bg = url ? `url(${url})` : "linear-gradient(135deg,#cfd6d2,#aeb9b4)";
-  return `<div class="fr" style="width:${fw}px;height:${fh}px;padding:${m.border * u}px;background:${m.variants[v][1]}"><div class="mat" style="padding:${m.mat * u}px"><div class="ph" style="background-image:${bg}"></div></div></div>`;
+  return `<div class="fr" style="width:${fw}px;height:${fh}px"><div class="ph" style="inset:${bw.map(x => x - ov + "px").join(" ")};background-image:${bg}"></div><div class="bd" style="border-width:${bw.map(x => x + "px").join(" ")};border-image:url(${img.src}) ${ins.join(" ")} stretch"></div></div>`;
 }
 
 function showSizes() {
@@ -30,7 +35,7 @@ function showModels(filter) {
   const url = st.photos[st.pi]?.url;
   $("#models-g").innerHTML = MODELS.filter(m => !filter || m.sizes.includes(filter)).map(m => {
     const sz = filter || m.sizes[Math.floor(m.sizes.length / 2)];
-    return `<button class="card" data-m="${m.id}"><div class="pv">${frameHTML(m, 0, sz, 190, 150, url)}</div><b>${m.name}</b><small>${m.variants.length} varian, ukuran ${m.sizes.join(", ")}</small></button>`;
+    return `<button class="card" data-m="${m.id}"><div class="pv">${frameHTML(m, 0, sz, st.o, 190, 160, url)}</div><b>${m.name}</b><small>${m.variants.length} varian, ukuran ${m.sizes.join(", ")}</small></button>`;
   }).join("");
   show("models");
 }
@@ -39,7 +44,7 @@ function showModels(filter) {
 function set(ch) {
   Object.assign(st, ch);
   st.hist = st.hist.slice(0, st.hi + 1);
-  st.hist.push({ size: st.size, model: st.model, v: st.v });
+  st.hist.push({ size: st.size, model: st.model, v: st.v, o: st.o });
   st.hi++;
   render();
 }
@@ -53,12 +58,14 @@ function go(i) {
 function render() {
   if ($("#preview").hidden || !st.model) return;
   const m = st.model, p = st.photos[st.pi], box = $("#stage");
-  box.innerHTML = frameHTML(m, st.v, st.size, box.clientWidth - 60, box.clientHeight - 60, p?.url) +
+  box.innerHTML = frameHTML(m, st.v, st.size, st.o, box.clientWidth - 60, box.clientHeight - 60, p?.url) +
     (p ? "" : '<p class="hint">Belum ada foto. Scan QR di kanan untuk mengirim foto dari HP.</p>');
   $("#mc").innerHTML = MODELS.map(x => `<button class="chip ${x === m ? "on" : ""}" data-m="${x.id}">${x.name}</button>`).join("");
   $("#sc").innerHTML = m.sizes.map(k => `<button class="chip ${k === st.size ? "on" : ""}" data-s="${k}">${k}</button>`).join("");
-  $("#vc").innerHTML = m.variants.map((x, i) => `<button class="sw ${i === st.v ? "on" : ""}" data-v="${i}" style="background:${x[1]}" title="${x[0]}" aria-label="${x[0]}"></button>`).join("");
-  $("#ht").innerHTML = st.hist.map((h, i) => `<button class="hth ${i === st.hi ? "on" : ""}" data-h="${i}">${frameHTML(h.model, h.v, h.size, 44, 44, p?.url)}</button>`).join("");
+  $("#oc").innerHTML = [["v", "Vertikal"], ["h", "Horizontal"]].map(([k, n]) => `<button class="chip ${k === st.o ? "on" : ""}" data-o="${k}">${n}</button>`).join("");
+  $("#vg").hidden = m.variants.length < 2;
+  $("#vc").innerHTML = m.variants.map((x, i) => `<button class="sw ${i === st.v ? "on" : ""}" data-v="${i}" style="background:${x.c}" title="${x.n}" aria-label="${x.n}"></button>`).join("");
+  $("#ht").innerHTML = st.hist.map((h, i) => `<button class="hth ${i === st.hi ? "on" : ""}" data-h="${i}">${frameHTML(h.model, h.v, h.size, h.o, 44, 44, p?.url)}</button>`).join("");
   $("#undo").disabled = st.hi <= 0;
   $("#redo").disabled = st.hi >= st.hist.length - 1;
 }
@@ -67,24 +74,33 @@ function strip() {
   $("#strip").innerHTML = st.photos.map((p, i) => `<button class="${i === st.pi ? "on" : ""}" data-p="${i}" style="background-image:url(${p.url})" aria-label="Foto ${i + 1}"></button>`).join("");
 }
 
+// Orientasi mengikuti foto yang dipilih; konsumen tetap bisa mengubahnya sendiri
+function autoOrient() {
+  const p = st.photos[st.pi];
+  if (!p) return;
+  const o = p.w > p.h ? "h" : "v";
+  if (st.model && o !== st.o) set({ o }); else st.o = o;
+}
+
 function pickModel(id) {
   const m = MODELS.find(x => x.id === id);
   const size = st.size && m.sizes.includes(st.size) ? st.size : st.filter && m.sizes.includes(st.filter) ? st.filter : m.sizes[0];
-  const first = st.hi < 0;
-  if (first) { st.model = m; st.size = size; st.v = 0; st.hist = [{ size, model: m, v: 0 }]; st.hi = 0; show("preview"); }
+  if (st.hi < 0) { Object.assign(st, { model: m, size, v: 0 }); st.hist = [{ size, model: m, v: 0, o: st.o }]; st.hi = 0; show("preview"); }
   else { show("preview"); set({ model: m, size, v: 0 }); }
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-back],[data-z],[data-m],[data-s],[data-v],[data-h],[data-p],button");
+  const t = e.target.closest("button");
   if (!t) return;
-  if (t.dataset.back) show(t.dataset.back);
-  else if (t.dataset.z) showModels(t.dataset.z);
-  else if (t.dataset.m) pickModel(t.dataset.m);
-  else if (t.dataset.s) set({ size: t.dataset.s });
-  else if (t.dataset.v) set({ v: +t.dataset.v });
-  else if (t.dataset.h) go(+t.dataset.h);
-  else if (t.dataset.p) { st.pi = +t.dataset.p; strip(); render(); }
+  const d = t.dataset;
+  if (d.back) show(d.back);
+  else if (d.z) showModels(d.z);
+  else if (d.m) pickModel(d.m);
+  else if (d.s) set({ size: d.s });
+  else if (d.o) set({ o: d.o });
+  else if (d.v) set({ v: +d.v });
+  else if (d.h) go(+d.h);
+  else if (d.p) { st.pi = +d.p; strip(); autoOrient(); render(); }
 });
 $("#go-size").onclick = showSizes;
 $("#go-model").onclick = () => showModels(null);
@@ -105,7 +121,7 @@ peer.on("connection", c => {
       st.photos.push({ url, w: im.width, h: im.height });
       st.pi = st.photos.length - 1;
       $("#status").textContent = `${st.photos.length} foto diterima.`;
-      strip(); render();
+      autoOrient(); strip(); render();
     };
     im.src = url;
   });
