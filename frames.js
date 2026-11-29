@@ -8,23 +8,24 @@ const RATIOS = {
 const MAT_RATIO = 0.12;
 
 // ratios = rasio yang tersedia untuk frame ini (gambar frame hanya cocok di rasionya).
-// mold = lebar kayu frame dalam inci. variants: n = nama, c = warna kotak pilihan,
-// v / h = gambar versi vertikal / horizontal, ins = tebal frame [atas, kanan, bawah, kiri] (piksel).
+// thick = pengali tebal frame. 1 = persis proporsi gambar aslinya, di semua ukuran.
+// variants: n = nama, c = warna kotak pilihan, v / h = gambar versi vertikal / horizontal,
+// size = ukuran gambar [lebar, tinggi] piksel, ins = tebal frame [atas, kanan, bawah, kiri] piksel.
 const MODELS = [
   {
-    id: "ks4", name: "KS4 Emas Ukir", mold: 1.6, ratios: ["4:6"],
+    id: "ks4", name: "KS4 Emas Ukir", thick: 1, ratios: ["4:6"],
     variants: [{
       n: "Emas", c: "#c9a45c",
-      v: { src: "frames/ks4-v.webp", ins: [106, 100, 108, 113] },
-      h: { src: "frames/ks4-h.webp", ins: [100, 108, 113, 106] }
+      v: { src: "frames/ks4-v.webp", size: [766, 1055], ins: [106, 100, 108, 113] },
+      h: { src: "frames/ks4-h.webp", size: [1055, 766], ins: [100, 108, 113, 106] }
     }]
   },
   {
-    id: "kj39", name: "KJ39 Emas Klasik", mold: 1.5, ratios: ["4:6"],
+    id: "kj39", name: "KJ39 Emas Klasik", thick: 1, ratios: ["4:6"],
     variants: [{
       n: "Emas", c: "#c9a45c",
-      v: { src: "frames/kj39-v.webp", ins: [152, 154, 155, 156] },
-      h: { src: "frames/kj39-h.webp", ins: [156, 152, 154, 155] }
+      v: { src: "frames/kj39-v.webp", size: [1155, 1600], ins: [152, 154, 155, 156] },
+      h: { src: "frames/kj39-h.webp", size: [1600, 1155], ins: [156, 152, 154, 155] }
     }]
   }
 ];
