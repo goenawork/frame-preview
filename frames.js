@@ -1,13 +1,18 @@
-// Data frame. Ukuran dalam inci [lebar, tinggi] untuk foto (orientasi vertikal).
-const SIZES = { "4R": [4, 6], "5R": [5, 7], "8R": [8, 10], "10R": [10, 12], "12R": [12, 18] };
+// Ukuran dikelompokkan per rasio. [lebar, tinggi] dalam inci (orientasi vertikal).
+const RATIOS = {
+  "4:6": { sizes: { "4R": [4, 6], "8RP": [8, 12], "12RP": [12, 18], "16RP": [16, 24], "20RP": [20, 30], "24RP": [24, 36] } },
+  "4:5": { sizes: { "5R": [5, 7], "6R": [6, 8], "8R": [8, 10], "10R": [10, 12], "12R": [12, 15], "16R": [16, 20], "20R": [20, 24], "24R": [24, 30] } }
+};
 
-// mold = lebar kayu frame dalam inci (sisi yang terlihat), sesuaikan dengan frame aslinya.
-// variants: n = nama, c = warna kotak pilihan, v / h = gambar PNG/WebP versi vertikal / horizontal.
-// ins = tebal frame di gambar [atas, kanan, bawah, kiri] dalam piksel (sudah dihitung otomatis).
+// Lebar matting putih = proporsi dari sisi pendek frame (hanya untuk opsi "Matting putih").
+const MAT_RATIO = 0.12;
+
+// ratios = rasio yang tersedia untuk frame ini (gambar frame hanya cocok di rasionya).
+// mold = lebar kayu frame dalam inci. variants: n = nama, c = warna kotak pilihan,
+// v / h = gambar versi vertikal / horizontal, ins = tebal frame [atas, kanan, bawah, kiri] (piksel).
 const MODELS = [
   {
-    id: "ks4", name: "KS4 Emas Ukir", mold: 1.6,
-    sizes: ["4R", "5R", "8R", "10R", "12R"],
+    id: "ks4", name: "KS4 Emas Ukir", mold: 1.6, ratios: ["4:6"],
     variants: [{
       n: "Emas", c: "#c9a45c",
       v: { src: "frames/ks4-v.webp", ins: [106, 100, 108, 113] },
@@ -15,8 +20,7 @@ const MODELS = [
     }]
   },
   {
-    id: "kj39", name: "KJ39 Emas Klasik", mold: 1.5,
-    sizes: ["4R", "5R", "8R", "10R", "12R"],
+    id: "kj39", name: "KJ39 Emas Klasik", mold: 1.5, ratios: ["4:6"],
     variants: [{
       n: "Emas", c: "#c9a45c",
       v: { src: "frames/kj39-v.webp", ins: [152, 154, 155, 156] },
@@ -24,3 +28,8 @@ const MODELS = [
     }]
   }
 ];
+
+// Diturunkan otomatis, tidak perlu diedit
+const SIZES = {};
+Object.values(RATIOS).forEach(g => Object.assign(SIZES, g.sizes));
+MODELS.forEach(m => (m.sizes = m.ratios.flatMap(r => Object.keys(RATIOS[r].sizes))));
