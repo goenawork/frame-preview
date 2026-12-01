@@ -30,12 +30,13 @@
   </section>
 
   <section class="scr" id="preview" hidden>
+    <div class="ptop"><button class="back" data-gm>Ganti frame</button><b id="mname"></b></div>
     <div id="stage"></div>
     <div class="bar">
-      <div class="grp"><span>Model</span><div id="mc"></div></div>
       <div class="grp"><span>Ukuran</span><div id="sc"></div></div>
       <div class="grp"><span>Orientasi</span><div id="oc"></div></div>
       <div class="grp"><span>Tampilan foto</span><div id="tc"></div></div>
+      <div class="grp"><span>Skala</span><div id="rc"></div></div>
       <div class="grp" id="vg"><span>Varian</span><div id="vc"></div></div>
       <div class="grp"><span>Riwayat</span>
         <div id="hc"><button class="chip" id="undo">Urungkan</button><button class="chip" id="redo">Ulangi</button><span id="ht"></span></div>
@@ -47,14 +48,18 @@
 <aside>
   <h3>Kirim foto dari HP</h3>
   <div class="qrbox"><div id="qr"></div></div>
-  <p id="status">Scan dengan kamera HP, lalu pilih foto.</p>
+  <p id="status">Menyiapkan QR…</p>
   <div id="strip"></div>
   <button class="done" id="done">Selesai dan hapus foto</button>
 </aside>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- Cara kirim foto: PeerJS (sekarang). Untuk pindah ke relay sendiri nanti, lihat catatan di bawah. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="frames.js"></script>
+<script src="transport-peerjs.js"></script>
+<!-- Pindah ke relay: hapus 2 baris PeerJS di atas (peerjs.min.js dan transport-peerjs.js), lalu tambahkan
+     <script src="config.js"></script> dan <script src="transport-relay.js"></script> menggantikannya. -->
 <script src="app.js"></script>
 </body>
 </html>
