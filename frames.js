@@ -27,6 +27,36 @@ const MODELS = [
       v: { src: "frames/kj39-v.webp", size: [1155, 1600], ins: [152, 154, 155, 156] },
       h: { src: "frames/kj39-h.webp", size: [1600, 1155], ins: [156, 152, 154, 155] }
     }]
+  },
+  {
+    id: "slim45", name: "Slim Minimalis", thick: 1, ratios: ["4:5"],
+    variants: [
+      {
+        n: "Hitam", c: "#161618",
+        v: { src: "frames/slim-hitam-v.webp", size: [1384, 1704], ins: [52, 52, 52, 52] },
+        h: { src: "frames/slim-hitam-h.webp", size: [1704, 1384], ins: [52, 52, 52, 52] }
+      },
+      {
+        n: "Putih", c: "#f3f3f0",
+        v: { src: "frames/slim-putih-v.webp", size: [1384, 1704], ins: [52, 52, 52, 52] },
+        h: { src: "frames/slim-putih-h.webp", size: [1704, 1384], ins: [52, 52, 52, 52] }
+      }
+    ]
+  },
+  {
+    id: "box45", name: "Box Minimalis", thick: 1, ratios: ["4:5"],
+    variants: [
+      {
+        n: "Hitam", c: "#161618",
+        v: { src: "frames/box-hitam-v.webp", size: [1496, 1816], ins: [108, 108, 108, 108] },
+        h: { src: "frames/box-hitam-h.webp", size: [1816, 1496], ins: [108, 108, 108, 108] }
+      },
+      {
+        n: "Putih", c: "#f3f3f0",
+        v: { src: "frames/box-putih-v.webp", size: [1496, 1816], ins: [108, 108, 108, 108] },
+        h: { src: "frames/box-putih-h.webp", size: [1816, 1496], ins: [108, 108, 108, 108] }
+      }
+    ]
   }
 ];
 
