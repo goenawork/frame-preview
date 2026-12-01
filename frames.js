@@ -7,13 +7,20 @@ const RATIOS = {
 // Lebar matting putih = proporsi dari sisi pendek frame (hanya untuk opsi "Matting putih").
 const MAT_RATIO = 0.12;
 
-// ratios = rasio yang tersedia untuk frame ini (gambar frame hanya cocok di rasionya).
+// Diagonal layar PC kiosk dalam inci (misalnya 24, 27, 32). Dipakai untuk opsi "Ukuran asli",
+// supaya ukuran di layar mendekati ukuran cetak sebenarnya. Sesuaikan dengan layar tokomu.
+const SCREEN_INCH = 24;
+
+// sizes = ukuran yang tersedia untuk frame ini, atur sesuai stok. Contoh:
+//   sizes: ["4R", "8RP", "12RP", "24RP"]   // frame hanya tersedia di 4 ukuran itu
+// Semua ukuran harus dari rasio yang sama dengan gambar frame (4:6 atau 4:5).
 // thick = pengali tebal frame. 1 = persis proporsi gambar aslinya, di semua ukuran.
 // variants: n = nama, c = warna kotak pilihan, v / h = gambar versi vertikal / horizontal,
 // size = ukuran gambar [lebar, tinggi] piksel, ins = tebal frame [atas, kanan, bawah, kiri] piksel.
 const MODELS = [
   {
-    id: "ks4", name: "KS4 Emas Ukir", thick: 1, ratios: ["4:6"],
+    id: "ks4", name: "KS4 Emas Ukir", thick: 1,
+    sizes: ["4R", "8RP", "12RP", "16RP", "20RP", "24RP"],
     variants: [{
       n: "Emas", c: "#c9a45c",
       v: { src: "frames/ks4-v.webp", size: [766, 1055], ins: [106, 100, 108, 113] },
@@ -21,7 +28,8 @@ const MODELS = [
     }]
   },
   {
-    id: "kj39", name: "KJ39 Emas Klasik", thick: 1, ratios: ["4:6"],
+    id: "kj39", name: "KJ39 Emas Klasik", thick: 1,
+    sizes: ["4R", "8RP", "12RP", "16RP", "20RP", "24RP"],
     variants: [{
       n: "Emas", c: "#c9a45c",
       v: { src: "frames/kj39-v.webp", size: [1155, 1600], ins: [152, 154, 155, 156] },
@@ -29,7 +37,8 @@ const MODELS = [
     }]
   },
   {
-    id: "slim45", name: "Slim Minimalis", thick: 1, ratios: ["4:5"],
+    id: "slim45", name: "Slim Minimalis", thick: 1,
+    sizes: ["5R", "6R", "8R", "10R", "12R", "16R", "20R", "24R"],
     variants: [
       {
         n: "Hitam", c: "#161618",
@@ -44,7 +53,8 @@ const MODELS = [
     ]
   },
   {
-    id: "box45", name: "Box Minimalis", thick: 1, ratios: ["4:5"],
+    id: "box45", name: "Box Minimalis", thick: 1,
+    sizes: ["5R", "6R", "8R", "10R", "12R", "16R", "20R", "24R"],
     variants: [
       {
         n: "Hitam", c: "#161618",
@@ -61,6 +71,10 @@ const MODELS = [
 ];
 
 // Diturunkan otomatis, tidak perlu diedit
-const SIZES = {};
-Object.values(RATIOS).forEach(g => Object.assign(SIZES, g.sizes));
-MODELS.forEach(m => (m.sizes = m.ratios.flatMap(r => Object.keys(RATIOS[r].sizes))));
+const SIZES = {}, RATIO_OF = {};
+for (const [r, g] of Object.entries(RATIOS)) for (const [k, v] of Object.entries(g.sizes)) { SIZES[k] = v; RATIO_OF[k] = r; }
+MODELS.forEach(m => {
+  m.sizes = m.sizes.filter(k => { if (SIZES[k]) return true; console.warn(`Ukuran "${k}" di frame ${m.id} tidak dikenal`); return false; });
+  m.ratios = [...new Set(m.sizes.map(k => RATIO_OF[k]))];
+  if (m.ratios.length > 1) console.warn(`Frame ${m.id} dipakai di lebih dari satu rasio (${m.ratios}); gambar frame hanya pas untuk satu rasio.`);
+});
