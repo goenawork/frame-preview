@@ -58,3 +58,51 @@ aside h3{font-size:20px}
 .ptop b{font-size:24px}
 .cap{position:absolute;top:0;font-size:17px;color:#5a645e}
 [hidden]{display:none!important}
+
+/* ===== Layar vertikal (portrait): panel QR pindah ke bawah, ukuran mengikuti lebar layar (vw) ===== */
+@media (orientation: portrait) {
+  body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  main{height:auto;min-height:0}
+  .scr{padding:3.5vw 4.4vw}
+
+  /* Panel bawah: QR | judul + status | foto masuk | tombol selesai */
+  aside{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"qr title strip done" "qr status strip done";align-items:center;column-gap:2.6vw;row-gap:.6vw;padding:2.2vw 3.7vw}
+  aside h3{grid-area:title;align-self:end;font-size:3vw}
+  .qrbox{grid-area:qr;width:21.5vw;height:21.5vw;padding:1.3vw}
+  #qr{width:100%;height:100%}
+  #qr img,#qr canvas{width:100%!important;height:100%!important}
+  #status{grid-area:status;align-self:start;font-size:2.3vw}
+  #strip{grid-area:strip;display:flex;gap:.8vw;max-width:15vw;overflow-x:auto;flex:none;align-content:center}
+  #strip button{flex:none;width:6.6vw;height:6.6vw;aspect-ratio:auto}
+  .done{grid-area:done;width:21vw;font-size:2.4vw;padding:1.6vw}
+
+  /* Beranda: dua pilihan ditumpuk */
+  h1{font-size:8.5vw;max-width:12ch;margin-top:6vh}
+  .sub{font-size:3.9vw;margin:2vw 0 3vw}
+  .two{grid-template-columns:1fr;max-height:none;flex:none;gap:3vw}
+  .big{min-height:31vw;padding:4.4vw}
+  .big b{font-size:6vw}.big span{font-size:3.2vw}
+
+  /* Pilih ukuran / model */
+  h2{font-size:5.5vw}
+  header{gap:2.6vw;margin-bottom:3.5vw}
+  .back{font-size:2.8vw;padding:1.4vw 3vw}
+  .grid{grid-template-columns:1fr 1fr;gap:3vw}
+  .rg .grid{grid-template-columns:repeat(3,1fr)}
+  .rg h3{font-size:3vw}
+  .card{padding:2.6vw;gap:1.2vw}
+  .card b{font-size:3.5vw}.card small{font-size:2.4vw}
+  .card .pv{height:34vw}
+
+  /* Preview: frame di atas, kontrol di bawah, tombol besar untuk disentuh */
+  .ptop b{font-size:4vw}
+  .cap{font-size:2.4vw}
+  .hint{font-size:2.4vw}
+  .bar{gap:2.6vw 4.4vw;padding-top:2.2vw}
+  .grp>span{font-size:2.2vw}
+  #rc,#sc,#oc,#tc,#vc,#hc{gap:1.1vw}
+  .chip{font-size:2.6vw;padding:1.4vw 2.6vw}
+  .sw{width:5.2vw;height:5.2vw}
+  #ht{width:auto;max-width:30vw;height:6.4vw}
+  .hth{width:6vw;height:6vw}
+}
