@@ -51,9 +51,11 @@ function showModels(filter) {
   st.filter = filter;
   $("#models-t").textContent = filter ? `Frame ukuran ${filter}` : "Pilih model frame";
   const url = st.photos[st.pi]?.url;
+  // Kotak gambar frame di kartu: lebih besar di layar vertikal
+  const [cw, ch] = matchMedia("(orientation: portrait)").matches ? [innerWidth * 0.3, innerWidth * 0.3] : [190, 160];
   $("#models-g").innerHTML = MODELS.filter(m => !filter || m.sizes.includes(filter)).map(m => {
     const sz = filter || m.sizes[Math.floor(m.sizes.length / 2)];
-    return `<button class="card" data-m="${m.id}"><div class="pv">${frameHTML(m, 0, sz, st.o, false, 190, 160, url)}</div><b>${m.name}</b><small>${m.variants.length} varian · tersedia: ${m.sizes.join(", ")}</small></button>`;
+    return `<button class="card" data-m="${m.id}"><div class="pv">${frameHTML(m, 0, sz, st.o, false, cw, ch, url)}</div><b>${m.name}</b><small>${m.variants.length} varian · tersedia: ${m.sizes.join(", ")}</small></button>`;
   }).join("");
   show("models");
 }
